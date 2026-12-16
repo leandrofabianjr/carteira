@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth/server";
 import {
   discoverNubankOAuthMetadata,
   getNubankMcpUrl,
@@ -10,6 +11,11 @@ import {
 } from "@/lib/mcp/nubank-oauth";
 
 export async function GET() {
+  const { data: session } = await auth.getSession();
+  if (!session?.user) {
+    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
   const serverUrl = getNubankMcpUrl();
   const oauthMetadata = await discoverNubankOAuthMetadata();
 
@@ -82,6 +88,11 @@ export async function GET() {
 }
 
 export async function DELETE() {
+  const { data: session } = await auth.getSession();
+  if (!session?.user) {
+    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
   try {
     await clearNubankConnection();
     return NextResponse.json({ status: "disconnected" });

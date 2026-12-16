@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth/server";
 import {
   importNubankMcpPayload,
   nubankImportPayloadSchema,
 } from "@/lib/import/nubank-mcp";
 
 export async function POST(request: NextRequest) {
+  const { data: session } = await auth.getSession();
+  if (!session?.user) {
+    return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  }
+
   let rawBody: unknown;
   try {
     rawBody = await request.json();
